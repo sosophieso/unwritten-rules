@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writer's Influence Map | The Unwritten Rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #f7f1e5; --paper: #fffbf3; --ink: #2b2420; --muted: #76695c; --rule: #e4d9c4;
+    --accent: #8a5a34; --accent-soft: #f0e3cc; --hl: #f6d98a; --slot: #ece2cf; --slot-ink: #8a7356;
+    --serif: "Newsreader", Georgia, serif; --display: "Fraunces", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif; --hand: "Caveat", "Bradley Hand", "Noteworthy", cursive;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  button { font: inherit; color: inherit; }
+  img { max-width: 100%; display: block; }
+
+  /* Header */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); }
+  .hero::before { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(circle, var(--accent-soft), transparent 70%); pointer-events: none; }
+  .hero-inner { max-width: 1080px; margin: 0 auto; padding: 26px 20px 56px; position: relative; }
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { font-family: var(--sans); font-weight: 700; font-size: 0.95rem; color: var(--ink); text-decoration: none; }
+  .links { display: flex; gap: 24px; flex-wrap: wrap; font-family: var(--sans); font-size: 0.9rem; font-weight: 600; }
+  .links a { color: var(--muted); text-decoration: none; }
+  .links a:hover, .links a.here { color: var(--accent); }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; margin-top: 70px; font-family: var(--sans); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+  .kicker::before { content: ""; width: 28px; height: 2px; background: var(--accent); }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.8rem, 8vw, 5rem); line-height: 1; letter-spacing: -0.02em; margin: 16px 0 22px; }
+  h1 em { font-weight: 400; color: var(--accent); background: linear-gradient(transparent 72%, var(--hl) 72%); padding: 0 4px; }
+  .meta { display: flex; align-items: center; gap: 12px; font-family: var(--sans); font-size: 0.88rem; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .meta span { color: var(--muted); }
+
+  /* Map board */
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 40px; }
+  .hint { text-align: center; font-family: var(--hand); font-size: 1.6rem; color: var(--accent); margin: 0 0 8px; }
+  .progress { text-align: center; font-family: var(--sans); font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 0 0 20px; }
+  .board { position: relative; height: 640px; border-radius: 28px; background:
+      radial-gradient(circle at 1px 1px, rgba(138,90,52,0.16) 1px, transparent 0) 0 0 / 22px 22px, var(--paper);
+    border: 1px solid var(--rule); box-shadow: 0 22px 50px rgba(120, 85, 50, 0.10); overflow: hidden; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lines path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 8; opacity: 0.45; stroke-linecap: round; }
+  .lines path.lit { opacity: 0.9; stroke-dasharray: none; }
+
+  .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; text-align: center; box-shadow: 0 0 0 10px var(--accent-soft), 0 16px 36px rgba(120,85,50,0.25); z-index: 2; }
+  .center b { font-family: var(--display); font-size: 2.4rem; line-height: 1; display: block; }
+  .center span { font-family: var(--hand); font-size: 1.3rem; }
+
+  .node { position: absolute; width: 200px; transform: translate(-50%, -50%) rotate(var(--tilt)); background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 10px 14px; cursor: pointer; text-align: center; box-shadow: 0 12px 26px rgba(120,85,50,0.16); transition: transform .25s ease, box-shadow .25s ease; z-index: 3; }
+  .node:hover { transform: translate(-50%, -54%) rotate(0deg) scale(1.04); box-shadow: 0 20px 40px rgba(120,85,50,0.24); }
+  .node::before { content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; transform: translateX(-50%) rotate(-2deg); background: rgba(246,217,138,0.75); }
+  .pic { aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--slot); display: grid; place-items: center; color: var(--slot-ink); font-family: var(--display); font-size: 2.6rem; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .node .label { display: block; margin-top: 10px; font-family: var(--hand); font-weight: 700; font-size: 1.6rem; line-height: 1; }
+  .node .num { position: absolute; top: -12px; right: -12px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--sans); font-size: 0.8rem; font-weight: 800; }
+  .node.seen .num { background: #5e8c5a; }
+  .node.empty { background: var(--paper); border-style: dashed; box-shadow: none; }
+  .node.empty .pic { background: transparent; border: 2px dashed var(--rule); }
+  .node.empty .label { color: var(--muted); }
+  .node.empty::before { display: none; }
+
+  .n1 { left: 22%; top: 24%; --tilt: -4deg; }
+  .n2 { left: 78%; top: 24%; --tilt: 3deg; }
+  .n3 { left: 22%; top: 76%; --tilt: 3deg; }
+  .n4 { left: 78%; top: 76%; --tilt: -3deg; }
+
+  @media (max-width: 760px) {
+    .board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 16px; padding: 30px 16px; }
+    .lines { display: none; }
+    .center { position: static; transform: none; grid-column: 1 / -1; justify-self: center; width: 120px; height: 120px; }
+    .center b { font-size: 2rem; }
+    .node { position: relative; left: auto; top: auto; width: 100%; transform: rotate(var(--tilt)); }
+    .node:hover { transform: rotate(0deg) scale(1.03); }
+    .node .label { font-size: 1.35rem; }
+  }
+
+  /* Reveal */
+  dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: none; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgba(43,36,32,0.35); }
+  dialog::backdrop { background: rgba(43,36,32,0.45); backdrop-filter: blur(3px); }
+  dialog[open] { animation: pop .3s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  .sheet-photo { position: relative; aspect-ratio: 16 / 9; background: var(--slot); display: grid; place-items: center; overflow: hidden; }
+  .sheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .sheet-photo .ph { font-family: var(--sans); font-size: 0.85rem; color: var(--slot-ink); }
+  .sheet-photo .tag { position: absolute; left: 18px; bottom: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 6px 12px; font-family: var(--hand); font-weight: 700; font-size: 1.3rem; color: var(--accent); transform: rotate(-3deg); }
+  .sheet-body { padding: 28px 34px 34px; }
+  .sheet-body .kick { font-family: var(--sans); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+  .sheet-body h2 { font-family: var(--display); font-weight: 600; font-size: 2.2rem; margin: 6px 0 18px; }
+  .sheet-body p { font-size: 1.15rem; line-height: 1.75; margin: 0 0 20px; }
+  .sheet-body .soon { font-family: var(--hand); font-size: 1.6rem; color: var(--muted); }
+  .close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--paper); cursor: pointer; font-size: 1.3rem; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+  .sheet-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  .sheet-nav button { background: none; border: none; cursor: pointer; font-family: var(--sans); font-weight: 700; font-size: 0.9rem; color: var(--accent); padding: 12px 0; }
+  @media (max-width: 520px) { .sheet-body { padding: 22px 20px 26px; } }
+
+  .back { display: inline-block; margin-top: 32px; font-family: var(--sans); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+  footer { border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin-top: 40px; }
+  .foot { max-width: 1080px; margin: 0 auto; padding: 24px 20px; display: flex; justify-content: space-between; opacity: 0.75; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="topnav">
+      <a class="brand" href="index.html">The Unwritten Rules</a>
+      <div class="links">
+        <a href="index.html">The Hidden Rules</a>
+        <a href="essence.html">Essence Object</a>
+        <a class="here" href="influence.html">Influence Map</a>
+      </div>
+    </nav>
+    <div class="kicker">Writer's Influence Map</div>
+    <h1>What <em>Shaped</em> Me</h1>
+    <div class="meta">
+      <div class="avatar" aria-hidden="true">SL</div>
+      <div><strong>Sophie Lee</strong><br><span>December 10, 2026 · 5 min read</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="hint">click a photo to read its story</p>
+  <p class="progress" id="progress">0 of 1 explored</p>
+
+  <div class="board" id="board">
+    <svg class="lines" id="lines" aria-hidden="true"></svg>
+    <div class="center"><div><b>SL</b><span>me</span></div></div>
+
+    <button class="node n1" data-id="moose">
+      <span class="num">1</span>
+      <div class="pic"><img src="moose.jpg" alt="My dog Moose" onerror="this.replaceWith('🐾')"></div>
+      <span class="label">Moose</span>
+    </button>
+    <button class="node n2 empty" data-id="two">
+      <span class="num">2</span>
+      <div class="pic">?</div>
+      <span class="label">coming soon</span>
+    </button>
+    <button class="node n3 empty" data-id="three">
+      <span class="num">3</span>
+      <div class="pic">?</div>
+      <span class="label">coming soon</span>
+    </button>
+    <button class="node n4 empty" data-id="four">
+      <span class="num">4</span>
+      <div class="pic">?</div>
+      <span class="label">coming soon</span>
+    </button>
+  </div>
+
+  <a class="back" href="index.html">← Back to The Hidden Rules</a>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div class="sheet-photo" id="sheet-photo"></div>
+  <div class="sheet-body">
+    <div class="kick" id="sheet-kick"></div>
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-text"></div>
+    <div class="sheet-nav">
+      <button id="prev">← Previous</button>
+      <button id="next">Next →</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Each influence's writing lives here. To fill one in: change the title, photo, tag,
+     and replace the "coming soon" line with your <p> paragraphs. Then remove class="empty"
+     from its button above and update its label and photo. -->
+<template id="moose">
+  <div data-title="Moose" data-photo="moose.jpg" data-tag="Moose, my cavapoo"></div>
+  <p>During my freshman year, doing my math homework would take at least two hours. I had dealt with OCD in smaller ways before, like washing my hands excessively after touching a book. At one point, I was unable to read books because I felt like my brain wasn’t processing the information perfectly.</p>
+  <p>After months of research and saving up all my money, I finally got Moose. I told my parents I would take care of him completely on my own, train him, and pay for all his supplies. I had spent hours creating a schedule for the first few months to organize his bathroom breaks, feeding, playtime, and training.</p>
+  <p>Within the first week, that schedule fell apart. He peed on the carpet, got into the trash, and woke me up in the middle of the night. None of it could be done perfectly. A puppy doesn’t wait for you to wash your hands or get something exactly right. He needs you now, so I had to act before things felt ready.</p>
+  <p>I did that over and over, and slowly I noticed that nothing bad happened when things weren’t perfect. That carried into the rest of my life. Homework stopped taking hours, and I started reading again. Today I still walk, feed, groom, and take Moose to the vet on my own. When I catch myself stuck on making something flawless, I think about the week my schedule fell apart, and I just start.</p>
+</template>
+<template id="two">
+  <div data-title="Influence 2" data-photo="" data-tag=""></div>
+  <p class="soon">coming soon…</p>
+</template>
+<template id="three">
+  <div data-title="Influence 3" data-photo="" data-tag=""></div>
+  <p class="soon">coming soon…</p>
+</template>
+<template id="four">
+  <div data-title="Influence 4" data-photo="" data-tag=""></div>
+  <p class="soon">coming soon…</p>
+</template>
+
+<footer><div class="foot"><span>The Unwritten Rules</span><span>WRT 105</span></div></footer>
+
+<script>
+  const board = document.getElementById('board');
+  const svg = document.getElementById('lines');
+  const nodes = [...document.querySelectorAll('.node')];
+  const order = nodes.map(n => n.dataset.id);
+  const sheet = document.getElementById('sheet');
+  const seen = new Set();
+  let current = 0;
+
+  function drawLines() {
+    const b = board.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+    const cx = b.width / 2, cy = b.height / 2;
+    svg.innerHTML = nodes.map(n => {
+      const x = n.offsetLeft, y = n.offsetTop;
+      const mx = (cx + x) / 2 + (y < cy ? -30 : 30), my = (cy + y) / 2;
+      return `<path data-for="${n.dataset.id}" class="${seen.has(n.dataset.id) ? 'lit' : ''}" d="M${cx},${cy} Q${mx},${my} ${x},${y}"/>`;
+    }).join('');
+  }
+
+  function open(i) {
+    current = (i + order.length) % order.length;
+    const id = order[current];
+    const tpl = document.getElementById(id).content.cloneNode(true);
+    const info = tpl.querySelector('[data-title]');
+    const photo = document.getElementById('sheet-photo');
+    photo.innerHTML = info.dataset.photo
+      ? `<img src="${info.dataset.photo}" alt="${info.dataset.title}" onerror="this.outerHTML='<span class=ph>add ${info.dataset.photo} to your repo</span>'">`
+      : '<span class="ph">photo coming soon</span>';
+    if (info.dataset.tag) photo.insertAdjacentHTML('beforeend', `<span class="tag">${info.dataset.tag}</span>`);
+    info.remove();
+    document.getElementById('sheet-kick').textContent = `Influence ${current + 1} of ${order.length}`;
+    document.getElementById('sheet-title').textContent = info.dataset.title;
+    const text = document.getElementById('sheet-text');
+    text.innerHTML = '';
+    text.appendChild(tpl);
+    if (!nodes[current].classList.contains('empty')) {
+      seen.add(id);
+      nodes[current].classList.add('seen');
+      const done = nodes.filter(n => !n.classList.contains('empty')).length;
+      document.getElementById('progress').textContent = `${[...seen].length} of ${done} explored`;
+      drawLines();
+    }
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+  }
+
+  nodes.forEach((n, i) => n.addEventListener('click', () => open(i)));
+  document.getElementById('close').onclick = () => sheet.close();
+  document.getElementById('prev').onclick = () => open(current - 1);
+  document.getElementById('next').onclick = () => open(current + 1);
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  window.addEventListener('resize', drawLines);
+  drawLines();
+</script>
+
+</body>
+</html>
